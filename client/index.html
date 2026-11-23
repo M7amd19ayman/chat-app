@@ -9,24 +9,36 @@
   <div id="log"></div>
   <input id="text" placeholder="Message">
   <button onclick="send()">Send</button>
+
   <script>
     let ws;
     let lastSeq = 0;           // highest seq received
     const seen = new Set();    // message ids already shown (no duplicates)
     const pending = {};        // sent but not yet confirmed by the server
 
+    // Unique ID for each sent message (fallback works over plain http on phones)
+    function newId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
     function connect() {
       ws = new WebSocket("ws://" + location.host + "/ws");
+
       ws.onopen = () => {
+        // Ask the server for everything we missed
         ws.send(JSON.stringify({type: "sync", last_seq: lastSeq}));
-        for (const id in pending) ws.send(JSON.stringify(pending[id])); // resend unconfirmed
+        // Resend messages the server never confirmed
+        for (const id in pending) ws.send(JSON.stringify(pending[id]));
       };
+
       ws.onmessage = e => {
         const m = JSON.parse(e.data);
-        if (seen.has(m.id)) return;          // already shown
+        if (seen.has(m.id)) return;          // already shown, skip duplicate
         seen.add(m.id);
         lastSeq = Math.max(lastSeq, m.seq);
         delete pending[m.client_msg_id];     // server confirmed it
+
         const p = document.createElement("p");
         const b = document.createElement("b");
         b.textContent = "#" + m.seq + " " + m.sender + ": ";
@@ -34,7 +46,8 @@
         p.appendChild(document.createTextNode(m.text));
         document.getElementById("log").appendChild(p);
       };
-      ws.onclose = () => setTimeout(connect, 2000); // auto-reconnect
+
+      ws.onclose = () => setTimeout(connect, 2000);   // auto-reconnect
     }
     connect();
 
@@ -42,7 +55,7 @@
       const t = document.getElementById("text");
       if (!t.value) return;
       const msg = {
-        client_msg_id: crypto.randomUUID(),
+        client_msg_id: newId(),
         sender: document.getElementById("name").value || "anon",
         text: t.value,
       };
