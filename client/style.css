@@ -1,0 +1,162 @@
+/* ---------- THEME ---------- */
+:root {
+  --bg: #f4f6fb;
+  --surface: #ffffff;
+  --border: #e3e7ef;
+  --text: #1c2333;
+  --muted: #6b7489;
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --brand-soft: #eef0ff;
+  --ok: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --radius: 14px;
+  --shadow: 0 8px 30px rgba(28, 35, 51, .08);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+h3 { margin: 18px 4px 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+     text-transform: uppercase; color: var(--muted); }
+
+/* ---------- FORM CONTROLS ---------- */
+input, textarea {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, .15); }
+button {
+  padding: 11px 16px; font: inherit; font-size: 15px; font-weight: 600; color: #fff;
+  background: var(--brand); border: 0; border-radius: 10px; cursor: pointer;
+  transition: background .15s, transform .05s;
+}
+button:hover { background: var(--brand-dark); }
+button:active { transform: scale(.98); }
+button.secondary { background: var(--brand-soft); color: var(--brand); }
+button.secondary:hover { background: #e0e4ff; }
+button.icon { display: none; padding: 6px 10px; background: none; color: var(--brand); font-size: 22px; line-height: 1; }
+button.icon:hover { background: var(--brand-soft); }
+.row { display: flex; gap: 8px; }
+.row button { flex: 1; }
+
+/* ---------- LOGIN CARD ---------- */
+#auth {
+  max-width: 380px; margin: 12vh auto 0; padding: 32px 28px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow);
+}
+#auth h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.02em; text-align: center; }
+#auth h1::after {
+  content: "Real-time messaging"; display: block; margin-top: 4px;
+  font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--muted);
+}
+.error { min-height: 1.2em; margin: 0; font-size: 14px; color: var(--bad); text-align: center; }
+
+/* ---------- APP SHELL ---------- */
+#app { height: 100dvh; display: flex; flex-direction: column; }
+header {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+#title { flex: 1; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+
+.status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+  font-size: 12px; font-weight: 600; text-transform: capitalize;
+  border-radius: 999px; background: var(--bg); color: var(--muted);
+}
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.status.on   { color: var(--ok);   background: #e8f7ee; }
+.status.wait { color: var(--warn); background: #fdf3e3; }
+.status.wait::before { animation: pulse 1s infinite; }
+.status.off  { color: var(--bad);  background: #fdeaea; }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* ---------- SIDEBAR ---------- */
+#layout { flex: 1; display: flex; min-height: 0; }
+#sidebar {
+  width: 280px; padding: 14px 12px; overflow-y: auto;
+  background: var(--surface); border-right: 1px solid var(--border);
+}
+#sidebar ul { margin: 0; padding: 0; list-style: none; }
+#sidebar li {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 2px; padding: 11px 12px; font-weight: 500;
+  border-radius: 10px; cursor: pointer; transition: background .12s;
+}
+#sidebar li:hover { background: var(--bg); }
+#sidebar li.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.badge {
+  min-width: 20px; padding: 2px 7px; font-size: 12px; font-weight: 700;
+  text-align: center; color: #fff; background: var(--brand); border-radius: 999px;
+}
+
+/* ---------- CHAT AREA ---------- */
+#chat { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+#messages {
+  flex: 1; display: flex; flex-direction: column; gap: 6px;
+  padding: 18px 20px; overflow-y: auto;
+}
+#messages:empty::before {
+  content: "No messages yet. Say hello!";
+  margin: auto; font-size: 14px; color: var(--muted);
+}
+.msg {
+  max-width: min(520px, 78%); padding: 9px 14px; font-size: 15px; line-height: 1.45;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px 16px 16px 4px; box-shadow: 0 1px 2px rgba(28, 35, 51, .04);
+  white-space: pre-wrap;          /* keeps \n and spaces exactly as typed */
+  overflow-wrap: anywhere;
+}
+.msg.me {
+  align-self: flex-end; color: #fff; background: var(--brand); border-color: var(--brand);
+  border-radius: 16px 16px 4px 16px;
+}
+.msg.pending { opacity: .55; }    /* typed, not yet confirmed by the server */
+.msg small { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 700; color: var(--brand); }
+
+/* ---------- COMPOSER ---------- */
+#composer {
+  display: flex; align-items: flex-end; gap: 10px; padding: 12px 16px;
+  background: var(--surface); border-top: 1px solid var(--border);
+}
+#composer textarea { max-height: 120px; resize: none; border-radius: 22px; padding: 11px 16px; }
+#composer button { border-radius: 22px; padding: 11px 22px; }
+
+/* ---------- PHONE: show the list OR the chat, not both ---------- */
+@media (max-width: 700px) {
+  #auth { margin: 8vh 16px 0; max-width: none; }
+  #sidebar { width: 100%; border-right: 0; }
+  #chat { display: none; }
+  #app.in-chat #sidebar { display: none; }
+  #app.in-chat #chat { display: flex; }
+  #app.in-chat button.icon { display: inline-block; }
+  #messages { padding: 14px 12px; }
+  .msg { max-width: 85%; }
+}
+
+/* ---------- DARK MODE (follows the phone/PC setting) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1420; --surface: #171e2e; --border: #263049; --text: #e8ecf5; --muted: #8b95ad;
+    --brand-soft: #232b4a; --shadow: 0 8px 30px rgba(0, 0, 0, .4);
+  }
+  button.secondary { color: #a5acff; }
+  button.secondary:hover { background: #2c3560; }
+  #sidebar li.active { color: #a5acff; }
+  .msg small { color: #a5acff; }
+  .status.on { background: #12301f; }
+  .status.wait { background: #3a2a10; }
+  .status.off { background: #3a1616; }
+}

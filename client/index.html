@@ -1,68 +1,57 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4f46e5">
   <title>Chat</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <input id="name" placeholder="Your name">
-  <div id="log"></div>
-  <input id="text" placeholder="Message">
-  <button onclick="send()">Send</button>
 
-  <script>
-    let ws;
-    let lastSeq = 0;           // highest seq received
-    const seen = new Set();    // message ids already shown (no duplicates)
-    const pending = {};        // sent but not yet confirmed by the server
+  <!-- JOIN / LOGIN / REGISTER -->
+  <section id="auth">
+    <h1>Chat</h1>
+    <input id="username" placeholder="Username" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <div class="row">
+      <button id="btn-login">Log in</button>
+      <button id="btn-register" class="secondary">Register</button>
+    </div>
+    <p id="auth-error" class="error"></p>
+  </section>
 
-    // Unique ID for each sent message (fallback works over plain http on phones)
-    function newId() {
-      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
-      return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
-    }
+  <!-- MAIN APP -->
+  <section id="app" hidden>
+    <header>
+      <button id="btn-back" class="icon">←</button>
+      <span id="title">Chats</span>
+      <span id="status" class="status off">offline</span>
+    </header>
 
-    function connect() {
-      ws = new WebSocket("ws://" + location.host + "/ws");
+    <div id="layout">
+      <aside id="sidebar">
+        <div class="row">
+          <button id="btn-new-chat" class="secondary">+ Chat</button>
+          <button id="btn-new-group" class="secondary">+ Group</button>
+        </div>
+        <h3>Rooms</h3>
+        <ul id="room-list"></ul>
+        <h3>People</h3>
+        <ul id="user-list"></ul>
+      </aside>
 
-      ws.onopen = () => {
-        // Ask the server for everything we missed
-        ws.send(JSON.stringify({type: "sync", last_seq: lastSeq}));
-        // Resend messages the server never confirmed
-        for (const id in pending) ws.send(JSON.stringify(pending[id]));
-      };
+      <main id="chat">
+        <div id="messages"></div>
+        <form id="composer">
+          <textarea id="input" rows="1" placeholder="Message"></textarea>
+          <button type="submit">Send</button>
+        </form>
+      </main>
+    </div>
+  </section>
 
-      ws.onmessage = e => {
-        const m = JSON.parse(e.data);
-        if (seen.has(m.id)) return;          // already shown, skip duplicate
-        seen.add(m.id);
-        lastSeq = Math.max(lastSeq, m.seq);
-        delete pending[m.client_msg_id];     // server confirmed it
-
-        const p = document.createElement("p");
-        const b = document.createElement("b");
-        b.textContent = "#" + m.seq + " " + m.sender + ": ";
-        p.appendChild(b);
-        p.appendChild(document.createTextNode(m.text));
-        document.getElementById("log").appendChild(p);
-      };
-
-      ws.onclose = () => setTimeout(connect, 2000);   // auto-reconnect
-    }
-    connect();
-
-    function send() {
-      const t = document.getElementById("text");
-      if (!t.value) return;
-      const msg = {
-        client_msg_id: newId(),
-        sender: document.getElementById("name").value || "anon",
-        text: t.value,
-      };
-      pending[msg.client_msg_id] = msg;
-      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg));
-      t.value = "";
-    }
-  </script>
+  <script src="transport.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
