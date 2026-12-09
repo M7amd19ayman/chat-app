@@ -1,5 +1,7 @@
-import json, time, uuid
+import json, time, uuid, os
 from aiohttp import web, WSMsgType
+from protocol import ProtocolError, parse_json, validate_chat, require_str, make_error   # Student 2
+from metrics import metrics                                                               # Student 2
 
 clients = {}             # CHANGED: ws -> username (was a set), so we know who each socket is
 groups = {}              # NEW: group name -> set of member usernames (Student 4 swaps this for the DB)
@@ -40,8 +42,22 @@ async def broadcast(msg):
             continue
         try:
             await c.send_str(data)
+            metrics.record_out(len(data.encode()))   # Student 2: bytes sent
         except Exception:
             clients.pop(c, None)               # CHANGED: dict instead of set
+
+async def process_chat(sender, receiver, text, cid):
+    """SHARED LOGIC (Student 2): used by BOTH WebSocket and HTTP.
+    Blocks duplicates, stamps (id + seq), stores, and delivers live.
+    Returns the stored message, or None if it was a duplicate."""
+    if cid and cid in seen_client_ids:
+        return None                      # duplicate resend: already stored
+    if cid:
+        seen_client_ids.add(cid)
+    msg = stamp_message(sender, receiver, text, cid)
+    metrics.record_message()
+    await broadcast(msg)
+    return msg
 
 async def index(request):
     return web.FileResponse("client/index.html")
@@ -50,16 +66,18 @@ async def ws_handler(request):
     ws = web.WebSocketResponse()
     await ws.prepare(request)
     clients[ws] = "anon"                       # CHANGED: username unknown until "hello"
+    metrics.ws_connections += 1                # Student 2: metrics
     print("client connected, total:", len(clients))   # NEW: logging
     try:
         async for frame in ws:
             if frame.type != WSMsgType.TEXT:
                 continue
+            metrics.record_in(len(frame.data.encode()))      # Student 2: bytes received
             try:
-                data = json.loads(frame.data)
-            except json.JSONDecodeError:
-                continue  # ignore malformed input instead of crashing
-            if not isinstance(data, dict):     # HARDENING: valid JSON but not an object
+                data = parse_json(frame.data)    # Student 2: validates JSON + object
+            except ProtocolError as e:
+                metrics.errors += 1
+                await ws.send_str(json.dumps(make_error(e.code, e.detail)))   # tell the client, keep socket open
                 continue
 
             kind = data.get("type")
@@ -86,23 +104,63 @@ async def ws_handler(request):
                         await ws.send_str(json.dumps(m))
 
             else:
-                cid = data.get("client_msg_id")
-                if cid and cid in seen_client_ids:
-                    continue  # duplicate resend: already stored
-                if cid:
-                    seen_client_ids.add(cid)
-                # NEW: trust the name from "hello" if we have it, else the field in the message
+                try:
+                    validate_chat(data)          # Student 2: receiver/text must be valid strings
+                except ProtocolError as e:
+                    metrics.errors += 1
+                    await ws.send_str(json.dumps(make_error(e.code, e.detail)))
+                    continue
+                # trust the name from "hello" if we have it, else the field in the message
                 sender = clients[ws] if clients[ws] != "anon" else str(data.get("sender", "anon"))
-                msg = stamp_message(sender,
-                                    str(data.get("receiver", "all")),
-                                    data.get("text", ""), cid)
-                await broadcast(msg)
+                await process_chat(sender, data["receiver"], data["text"], data.get("client_msg_id"))
     finally:
         clients.pop(ws, None)                  # CHANGED: runs when the socket closes
+        metrics.ws_connections -= 1            # Student 2: always decremented, even on dead sockets
         print("client disconnected, total:", len(clients))   # NEW: logging
     return ws
 
+# ---------- Student 2: Protocol 2 (HTTP REST + polling) and metrics ----------
+async def http_send(request):
+    """POST /api/send   body: {"sender","receiver","text","client_msg_id"}"""
+    raw = await request.text()
+    metrics.record_in(len(raw.encode()))
+    try:
+        data = parse_json(raw)
+        validate_chat(data)
+        sender = require_str(data, "sender")
+    except ProtocolError as e:
+        metrics.errors += 1
+        return web.json_response(make_error(e.code, e.detail), status=400)
+    metrics.http_last_seen[sender] = time.time()
+    msg = await process_chat(sender, data["receiver"], data["text"], data.get("client_msg_id"))
+    if msg is None:
+        return web.json_response({"status": "duplicate"})
+    return web.json_response(msg)
+
+async def http_poll(request):
+    """GET /api/poll?user=X&since_seq=N -> every message with seq > N that X may see"""
+    user = request.query.get("user", "").strip()
+    if not user:
+        return web.json_response(make_error("missing_field", "user is required"), status=400)
+    try:
+        since = int(request.query.get("since_seq", "0"))
+    except ValueError:
+        return web.json_response(make_error("bad_param", "since_seq must be a number"), status=400)
+    metrics.http_last_seen[user] = time.time()
+    missed = [m for m in messages if m["seq"] > since and can_see(m, user)]
+    body = json.dumps(missed)
+    metrics.record_out(len(body.encode()))
+    return web.Response(text=body, content_type="application/json")
+
+async def metrics_json(request):
+    return web.json_response(metrics.snapshot())
+
+async def metrics_page(request):
+    return web.FileResponse(os.path.join(os.path.dirname(__file__), "metrics.html"))
+
 app = web.Application()
-app.add_routes([web.get("/", index), web.get("/ws", ws_handler)])
+app.add_routes([web.get("/", index), web.get("/ws", ws_handler),
+                web.post("/api/send", http_send), web.get("/api/poll", http_poll),     # Student 2: HTTP protocol
+                web.get("/metrics", metrics_page), web.get("/metrics.json", metrics_json)])  # Student 2: metrics
 app.router.add_static("/", "client")           # NEW: serves app.js, style.css, transport.js
 web.run_app(app, host="0.0.0.0", port=8000)
