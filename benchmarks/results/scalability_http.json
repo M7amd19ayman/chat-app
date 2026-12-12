@@ -1,0 +1,103 @@
+{
+  "setup": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "protocol": "http",
+    "poll_interval_s": 1.0,
+    "message_size": 128,
+    "messages_per_client": 20,
+    "gap_s": 0.1
+  },
+  "levels": [
+    {
+      "clients": 2,
+      "n": 40,
+      "mean_ms": 537.36,
+      "median_ms": 537.23,
+      "p95_ms": 994.26,
+      "min_ms": 79.7,
+      "max_ms": 995.05,
+      "stdev_ms": 289.53,
+      "expected": 40,
+      "delivered": 40,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 16.0
+    },
+    {
+      "clients": 4,
+      "n": 80,
+      "mean_ms": 535.47,
+      "median_ms": 535.86,
+      "p95_ms": 993.0,
+      "min_ms": 76.06,
+      "max_ms": 994.57,
+      "stdev_ms": 287.34,
+      "expected": 80,
+      "delivered": 80,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 31.9
+    },
+    {
+      "clients": 8,
+      "n": 160,
+      "mean_ms": 528.95,
+      "median_ms": 529.42,
+      "p95_ms": 986.55,
+      "min_ms": 66.62,
+      "max_ms": 991.7,
+      "stdev_ms": 285.9,
+      "expected": 160,
+      "delivered": 160,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 63.9
+    },
+    {
+      "clients": 16,
+      "n": 320,
+      "mean_ms": 523.74,
+      "median_ms": 523.76,
+      "p95_ms": 983.72,
+      "min_ms": 58.45,
+      "max_ms": 991.54,
+      "stdev_ms": 284.76,
+      "expected": 320,
+      "delivered": 320,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 127.7
+    },
+    {
+      "clients": 32,
+      "n": 640,
+      "mean_ms": 518.24,
+      "median_ms": 519.74,
+      "p95_ms": 967.42,
+      "min_ms": 45.63,
+      "max_ms": 989.72,
+      "stdev_ms": 284.78,
+      "expected": 640,
+      "delivered": 640,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 255.2
+    },
+    {
+      "clients": 64,
+      "n": 1280,
+      "mean_ms": 490.96,
+      "median_ms": 503.25,
+      "p95_ms": 935.13,
+      "min_ms": 11.29,
+      "max_ms": 978.69,
+      "stdev_ms": 283.85,
+      "expected": 1280,
+      "delivered": 1280,
+      "lost": 0,
+      "duplicates": 0,
+      "throughput_msgs_per_s": 508.9
+    }
+  ]
+}
