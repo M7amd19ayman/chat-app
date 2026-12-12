@@ -1,0 +1,8 @@
+# Extra tools for Student 4's parts (tests, benchmarks, design PDF).
+# Install with: pip install -r requirements-dev.txt
+# (the server's own libraries stay in requirements.txt)
+aiohttp>=3.9
+pytest>=8.0
+matplotlib>=3.8
+reportlab>=4.0
+pypdf>=4.0
