@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Server Metrics</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; max-width: 480px; margin: auto; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin: 8px 0; }
+    .num { font-size: 1.6em; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Server Metrics</h2>
+  <div id="out">Loading...</div>
+  <script>
+    // Poll /metrics.json every second and redraw the cards.
+    const labels = {
+      uptime_s: "Uptime (s)", active_ws: "Active WebSocket connections",
+      active_http: "Active HTTP clients (last 10 s)", messages_total: "Total messages",
+      messages_per_sec: "Messages / second", bytes_in: "Bytes received",
+      bytes_out: "Bytes sent", errors: "Malformed messages rejected"
+    };
+    async function refresh() {
+      const out = document.getElementById("out");
+      try {
+        const m = await (await fetch("/metrics.json")).json();
+        out.innerHTML = Object.keys(labels).map(k =>
+          `<div class="card">${labels[k]}<div class="num">${m[k]}</div></div>`).join("");
+      } catch (e) { out.textContent = "Server unreachable"; }
+    }
+    refresh();
+    setInterval(refresh, 1000);
+  </script>
+</body>
+</html>
