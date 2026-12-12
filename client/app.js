@@ -1,6 +1,6 @@
 // Set to true ONLY after Student 4's server handles "register"/"login" and replies "auth_ok".
 // Today's server would store an unknown "type" as an empty chat message.
-const AUTH_ENABLED = false;
+const AUTH_ENABLED = true;
 
 // ---------- STATE ----------
 const $ = (id) => document.getElementById(id);
