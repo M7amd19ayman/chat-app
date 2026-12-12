@@ -1,0 +1,54 @@
+{
+  "setup": {
+    "messages": 2000,
+    "text_size": "~110 bytes",
+    "users": 4,
+    "sqlite": "WAL, synchronous=FULL, commit per message"
+  },
+  "runs": [
+    {
+      "store": "SQLite (disk)",
+      "messages": 2000,
+      "write_mean_us": 85.3,
+      "write_median_us": 71.2,
+      "writes_per_s": 11727,
+      "sync": [
+        {
+          "missed": 10,
+          "ms": 0.097
+        },
+        {
+          "missed": 100,
+          "ms": 0.165
+        },
+        {
+          "missed": 1000,
+          "ms": 1.903
+        }
+      ],
+      "survived_restart": 2000
+    },
+    {
+      "store": "In-memory (dict/list)",
+      "messages": 2000,
+      "write_mean_us": 2.3,
+      "write_median_us": 2.1,
+      "writes_per_s": 443314,
+      "sync": [
+        {
+          "missed": 10,
+          "ms": 0.002
+        },
+        {
+          "missed": 100,
+          "ms": 0.013
+        },
+        {
+          "missed": 1000,
+          "ms": 0.132
+        }
+      ],
+      "survived_restart": 0
+    }
+  ]
+}
