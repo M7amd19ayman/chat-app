@@ -131,7 +131,7 @@ async def index(request):
 
 
 async def ws_handler(request):
-    ws = web.WebSocketResponse()
+    ws = web.WebSocketResponse(heartbeat=4)
     await ws.prepare(request)
     clients[ws] = None                         # not logged in yet
     metrics.ws_connections += 1                # Student 2: metrics

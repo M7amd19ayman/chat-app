@@ -22,8 +22,8 @@ WS_URL = f"ws://{HOST}:{PORT}/ws"
 # ---- HTTP endpoints (Student 2's REST API) ---------------------------
 # Matches server/server.py in the team repo. There is no login endpoint yet:
 # a WebSocket client just sends {"type":"hello","sender":name} after connecting.
-REGISTER_PATH = None
-LOGIN_PATH = None
+REGISTER_PATH =  "/api/register" 
+LOGIN_PATH = "/api/login"
 SEND_PATH = "/api/send"                # POST {"sender","receiver","text","client_msg_id"}
 POLL_PATH = "/api/poll"                # GET ?user=<name>&since_seq=<n> -> [ {msg}, ... ]
 
@@ -50,8 +50,8 @@ def ws_url_for(token: str) -> str:
 
 
 def hello_frame(username: str) -> dict:
-    """First frame a WebSocket client sends so the server knows who it is."""
-    return {"type": "hello", "sender": username}
+    """First frame a WebSocket client sends: log in (the benchmark users are registered first)."""
+    return {"type": "login", "username": username, "password": BENCH_PASSWORD}
 
 
 def auth_headers(token: str) -> dict:
